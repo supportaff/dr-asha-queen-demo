@@ -1,0 +1,1 @@
+The before/after slider uses an AI-generated demonstration image pair supplied by the user.
