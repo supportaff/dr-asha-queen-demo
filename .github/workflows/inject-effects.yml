@@ -1,0 +1,38 @@
+name: Inject premium effects
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'index.html'
+      - '.github/workflows/inject-effects.yml'
+permissions:
+  contents: write
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inject effects script and styles
+        shell: bash
+        run: |
+          if grep -q 'effects.js' index.html; then exit 0; fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          css=r'''<style id="lux-effects">
+          .lux-glow{position:fixed;left:-120px;top:-120px;width:240px;height:240px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(231,178,157,.22),rgba(231,178,157,0) 68%);mix-blend-mode:multiply;will-change:transform}.particle-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.particle-field i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff8;box-shadow:0 0 14px #fff;animation:luxFloat var(--d) ease-in-out var(--delay) infinite alternate}.heroGrid,.hero .wrap{position:relative;z-index:2}.orb{transform:perspective(1000px) translate3d(var(--px,0),var(--py,0),0) rotateX(var(--rx,0)) rotateY(var(--ry,0))}.tile,.contactCard,.review{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .18s ease,box-shadow .35s,border-color .35s}.btn{transform:translate3d(var(--bx,0),var(--by,0),0);position:relative;overflow:hidden}.click-ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff8;transform:translate(-50%,-50%);animation:luxRipple .65s ease-out forwards;pointer-events:none}.lux-ripple:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(255,255,255,.35);animation:luxPulse .55s ease-out}.word{display:inline-block;opacity:0;transform:translateY(18px);filter:blur(4px);transition:opacity .55s,transform .55s,filter .55s}.words-in .word{opacity:1;transform:none;filter:none}.words-in .word:nth-child(2){transition-delay:.04s}.words-in .word:nth-child(3){transition-delay:.08s}.words-in .word:nth-child(4){transition-delay:.12s}.words-in .word:nth-child(5){transition-delay:.16s}.words-in .word:nth-child(6){transition-delay:.2s}.hero .reveal.visible{transform:translateY(calc(var(--hero-p,0)*-22px))}.hero .lead{transition:transform .3s}.marqueeTrack{will-change:transform}.lux-glow+*{}@keyframes luxFloat{to{transform:translate3d(0,-35px,0) scale(1.6);opacity:.25}}@keyframes luxRipple{to{width:420px;height:420px;opacity:0}}@keyframes luxPulse{to{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+          @media(max-width:850px){.lux-glow{display:none}.particle-field{opacity:.45}.tile,.contactCard,.review{transform:none!important}}
+          @media(prefers-reduced-motion:reduce){.particle-field,.lux-glow{display:none}.word{opacity:1!important;transform:none!important;filter:none!important}}
+          </style>'''
+          s=s.replace('</head>',css+'\n</head>')
+          s=s.replace('</body>','<script src="effects.js"></script>\n</body>')
+          p.write_text(s)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Add premium motion effects to clinic site'
+          git push
