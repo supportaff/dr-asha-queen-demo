@@ -1,0 +1,1 @@
+Before/after demonstration image assets are generated for the interactive slider. They are not real patient results.
