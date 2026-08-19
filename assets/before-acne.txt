@@ -1,0 +1,1 @@
+AI-generated before-image source for the interactive slider. The actual binary image is embedded in the website build.
